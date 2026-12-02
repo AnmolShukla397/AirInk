@@ -1,204 +1,53 @@
-# AirInk 🚀
-### AI-Powered Air Drawing Using Hand Gestures
+# AirInk
 
-AirInk is a real-time computer vision application that allows users to draw in the air using hand gestures captured through a webcam. Powered by MediaPipe and OpenCV, AirInk transforms hand movements into smooth digital strokes, creating a touchless drawing experience.
+**Draw with hand gestures, using a webcam as your input device.**
 
----
+AirInk is a Python computer-vision experiment that tracks one hand with MediaPipe and draws smoothed strokes onto an OpenCV canvas. A pinch cycles the drawing color, and a closed fist clears the canvas.
 
-## ✨ Features
+**Stack:** Python 3.11 · OpenCV · MediaPipe · NumPy
 
-### 🎨 Air Drawing
-Draw naturally in the air using your index finger.
+## Run locally
 
-### 🌈 Gesture-Based Color Switching
-Change brush colors using a pinch gesture.
-
-### 🧹 Canvas Clearing
-Clear the canvas instantly using a fist gesture.
-
-### 🔢 Real-Time Finger Counter
-Displays the number of fingers currently detected.
-
-### ✏️ Smooth Stroke Rendering
-Uses stroke stabilization and smoothing for cleaner lines.
-
-### 🖐️ Hand Skeleton Tracking
-Visualizes hand landmarks and finger joints in real time.
-
-### ⚡ Real-Time Performance
-Optimized for low latency and smooth interaction.
-
----
-
-## 🛠️ Technologies Used
-
-- Python 3.11
-- OpenCV
-- MediaPipe
-- NumPy
-
----
-
-## 📂 Project Structure
-
-```text
-AirInk/
-│
-├── venv/
-│
-├── .gitignore
-├── README.md
-├── requirements.txt
-│
-├── main.py
-├── config.py
-│
-├── gesture_utils.py
-├── shape_utils.py
-├── text_utils.py
-├── ui_utils.py
-├── smoothing.py
-```
-
----
-
-## 🚀 Installation
-
-### 1. Clone the Repository
+The current camera initialization uses macOS's AVFoundation backend. A webcam and permission for your terminal or editor to access the camera are required. Other operating systems need a suitable camera backend in `main.py`.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AirInk.git
+git clone https://github.com/AnmolShukla397/AirInk.git
 cd AirInk
-```
-
-### 2. Create a Virtual Environment
-
-#### macOS / Linux
-
-```bash
-python3.11 -m venv venv
-source venv/bin/activate
-```
-
-#### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## ▶️ Run AirInk
-
-```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-Press **ESC** to exit the application.
+Keep the OpenCV window focused when using keyboard controls.
 
----
+## Controls
 
-## 🎮 Controls
+| Input | Action |
+| --- | --- |
+| Index finger extended, other fingers folded | Draw |
+| Thumb and index finger pinched together | Cycle red → blue → green |
+| Closed fist | Clear the canvas |
+| Escape | Close the application |
 
-| Gesture | Action |
-|----------|----------|
-| ☝️ Index Finger | Draw |
-| 🤏 Thumb + Index Pinch | Change Color |
-| ✊ Fist | Clear Canvas |
-| ESC | Exit Application |
+Release the pinch before changing colors again. Color changes have a one-second cooldown. The overlay displays the tracked hand skeleton, finger count, active color, and a live frame-rate reading.
 
----
+## How it works
 
-## 🧠 How It Works
+1. Read and mirror the webcam frame.
+2. Detect a single hand and its 21 landmarks with MediaPipe Hands.
+3. Map landmark positions into the frame and identify the drawing, pinch, or clearing gesture.
+4. Smooth the index-finger position and join successive points with anti-aliased strokes.
+5. Composite the canvas with the camera view and draw the control overlay.
 
-### Hand Tracking
-MediaPipe detects and tracks 21 hand landmarks from the webcam feed.
+`main.py` contains the current application loop. The other Python modules contain separate gesture, shape, text, smoothing, and UI helpers for further experiments.
 
-### Gesture Recognition
-Custom gesture logic is used to identify:
+## Troubleshooting
 
-- Drawing gesture
-- Pinch gesture
-- Fist gesture
-- Finger count
+- **Camera does not open:** allow camera access in macOS settings, close other apps using the camera, and confirm the selected camera index is available.
+- **Gesture is unstable:** improve lighting, keep the full hand in view, and use a plain background.
+- **A color changes unexpectedly:** separate your thumb and index finger while drawing.
 
-### Stroke Rendering
-The index finger tip coordinates are continuously tracked and rendered onto a virtual canvas.
+## Current scope
 
-### Smoothing Engine
-Stroke stabilization reduces jitter and produces cleaner, more natural-looking lines.
-
----
-
-## 📈 Performance
-
-| Metric | Value |
-|----------|----------|
-| FPS | 25–60 |
-| Tracking | Real-Time |
-| Model | MediaPipe Hands |
-| Drawing Mode | Air Gesture |
-| Supported Hands | 1 |
-
----
-
-## 📚 Learning Outcomes
-
-This project demonstrates:
-
-- Computer Vision
-- Hand Tracking
-- Gesture Recognition
-- Human Computer Interaction
-- Real-Time Video Processing
-- OpenCV Applications
-- MediaPipe Integration
-
----
-
-## 🔮 Future Enhancements
-
-- Multi-hand support
-- Undo / Redo gestures
-- Brush size control
-- Save drawings as images
-- Gesture customization
-- AI-powered shape recognition improvements
-- Air handwriting recognition
-- AR drawing environment
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Open a Pull Request
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-## 👨‍💻 Author
-
-**Anmol Shukla**
-
-AirInk was built as a computer vision project exploring intuitive, touchless digital drawing experiences through hand gesture interaction.
-
----
-
-### ⭐ If you found this project useful, consider giving it a star on GitHub!
+This is a local interaction prototype. It tracks one hand and keeps drawings in memory for the running session. Drawing export, undo, multi-hand controls, and handwriting recognition are not implemented. Performance depends on the webcam, lighting, and hardware; the live FPS display is not a benchmark.
